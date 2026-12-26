@@ -1,0 +1,18 @@
+name: Trial PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    uses: Gauvino/streamyfin-.github/.github/workflows/pr-title.yml@e943f532fdbf3b96c2e38e259fb0813bfdcb82bf # main
+    permissions:
+      pull-requests: read

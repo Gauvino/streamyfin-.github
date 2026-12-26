@@ -1,0 +1,17 @@
+name: Trial Dependency review
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Dependency review
+    uses: Gauvino/streamyfin-.github/.github/workflows/dependency-review.yml@e943f532fdbf3b96c2e38e259fb0813bfdcb82bf # main
+    permissions:
+      contents: read

@@ -1,0 +1,25 @@
+name: Trial CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    name: CodeQL
+    uses: Gauvino/streamyfin-.github/.github/workflows/codeql.yml@e943f532fdbf3b96c2e38e259fb0813bfdcb82bf # main
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      languages: '["javascript-typescript", "actions"]'
