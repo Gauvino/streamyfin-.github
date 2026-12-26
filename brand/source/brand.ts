@@ -226,14 +226,16 @@ function matrixOf(transform: string): Matrix {
   return out;
 }
 
+/** The four paths of a color mark, whole. A caption is escaped, so it cannot look like them. */
+const COLOR_MARK = Object.keys(KEYS).map((id) => `<path fill="url\\(#sf-${id}\\)"[^>]*>`).join("\\s*");
 /** Each color mark of a drawing: the span of its paths in the text, and its matrix. */
 function colorMarks(svg: string) {
   const stack: Matrix[] = [[1, 0, 0, 1, 0, 0]];
   const marks: { start: number; end: number; matrix: Matrix }[] = [];
-  for (const m of svg.matchAll(/<g\b([^>]*)>|<\/g>|url\(#sf-inner\)/g)) {
+  for (const m of svg.matchAll(new RegExp(`<g\\b([^>]*)>|</g>|${COLOR_MARK}`, "g"))) {
     if (m[0] === "</g>") stack.pop();
     else if (m[0].startsWith("<g")) stack.push(times(stack.at(-1)!, matrixOf(m[1].match(/ transform="([^"]*)"/)?.[1] ?? "")));
-    else marks.push({ start: m.index, end: svg.indexOf("url(#sf-wave)", m.index) + 13, matrix: stack.at(-1)! });
+    else marks.push({ start: m.index, end: m.index + m[0].length, matrix: stack.at(-1)! });
   }
   return marks;
 }
